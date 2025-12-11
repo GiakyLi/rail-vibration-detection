@@ -1,0 +1,16 @@
+name: rail_env
+channels:
+  - pytorch
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - pytorch
+  - pip:
+    - numpy
+    - pandas
+    - scikit-learn
+    - joblib
+    - pyserial
+    - sktime
+    - numba

@@ -1,0 +1,34 @@
+# --- 用户要求的特定忽略项 ---
+*.pkl
+*.png
+*.MP4
+*.mp4
+
+# --- 操作系统生成文件 (OS Generated) ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# --- 编辑器与IDE (Editors & IDEs) ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# --- Python 常用 (Python) ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+.ipynb_checkpoints/
+
+# --- 构建与分发 (Build & Distribution) ---
+build/
+dist/
+*.egg-info/
