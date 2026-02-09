@@ -25,30 +25,35 @@ class CSVFileStream:
     def __init__(self, folder_path, feature_columns):
         self.cols = feature_columns
         self.mode_name = "本地 CSV 测试模式"
-        
-        # 路径搜索
-        search_paths = [folder_path, "./data/train_data", "./train_data"]
         self.csv_files = []
         found_path = folder_path
         
-        for p in search_paths:
-            if os.path.exists(p):
-                files = sorted(glob.glob(os.path.join(p, "*.csv"))) # 优先当前目录
-                if not files:
-                    files = sorted(glob.glob(os.path.join(p, "**", "*.csv"), recursive=True))
-                
-                if files:
-                    self.csv_files = files
-                    found_path = p
-                    break
+        # 1. 优先判断是否是单文件
+        if os.path.isfile(folder_path) and folder_path.lower().endswith('.csv'):
+            self.csv_files = [folder_path]
         
+        # 2. 如果不是单文件，则按顺序搜索文件夹
+        else:
+            search_paths = [folder_path, "./data/train_data", "./train_data"]
+            for p in search_paths:
+                if os.path.isdir(p):
+                    # 查找当前目录及子目录下的所有 csv
+                    files = sorted(glob.glob(os.path.join(p, "*.csv")))
+                    if not files:
+                        files = sorted(glob.glob(os.path.join(p, "**", "*.csv"), recursive=True))
+                    
+                    if files:
+                        self.csv_files = files
+                        found_path = p
+                        break
+        
+        if not self.csv_files:
+            raise FileNotFoundError(f"未找到 CSV 文件。输入路径: {folder_path}")
+            
         self.data_queue = pd.DataFrame() 
         self.file_iterator = iter(self.csv_files)
         
-        if not self.csv_files:
-            raise FileNotFoundError(f"在路径 {search_paths} 中未找到 CSV 文件")
-            
-        print(f"📂 [IO源] 模式:本地测试模式 | 文件数:{len(self.csv_files)} | 路径:{found_path}")
+        print(f"📂 [IO源] 模式:{'单文件' if len(self.csv_files)==1 else '文件夹'} | 文件数:{len(self.csv_files)} | 路径:{found_path}")
         self._load_next_file()
 
     def _load_next_file(self):
@@ -135,8 +140,8 @@ class RealSensorStream:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--csv_dir', type=str, default='./data/test_data')
-    parser.add_argument('--model', type=str, default='rail_model_window.pkl')
+    parser.add_argument('--csv_dir', type=str, default='./data/test_data/test_1.csv')
+    parser.add_argument('--model', type=str, default='rail_model_encoder.pkl')
     args = parser.parse_args()
 
     print("\n" + "="*50)
@@ -227,7 +232,7 @@ def main():
 
             # 模拟延时
             if "CSV" in stream.mode_name:
-                time.sleep(0.02)
+                time.sleep(0.16)
 
     except KeyboardInterrupt:
         print("\n\n🛑 [终止] 用户手动停止。")
